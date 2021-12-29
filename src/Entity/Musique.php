@@ -1,13 +1,11 @@
 <?php
 
 namespace App\Entity;
-
 use ApiPlatform\Core\Annotation\ApiResource;
 use App\Repository\MusiqueRepository;
 use Doctrine\ORM\Mapping as ORM;
-
-#[ORM\Entity(repositoryClass: MusiqueRepository::class)]
 #[ApiResource]
+#[ORM\Entity(repositoryClass: MusiqueRepository::class)]
 class Musique
 {
     #[ORM\Id]
@@ -21,7 +19,7 @@ class Musique
     #[ORM\Column(type: 'string', length: 255)]
     private $artiste;
 
-    #[ORM\Column(type: 'datetime', nullable: true)]
+    #[ORM\Column(type: 'date', nullable: true)]
     private $dateSortie;
 
     public function getId(): ?int
@@ -55,7 +53,7 @@ class Musique
 
     public function getDateSortie(): ?\DateTimeInterface
     {
-        return $this->date_sortie;
+        return $this->dateSortie;
     }
 
     public function setDateSortie(?\DateTimeInterface $dateSortie): self
