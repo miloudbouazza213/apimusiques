@@ -155,9 +155,10 @@
 
                     <!-- modal pour gestion user  -->
 
-                    <button disabled id="btnGestionUsers"  type="button" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#modal-gestion">
+                    <button disabled id="btnGestionUsers" type="button" class="btn btn-secondary" data-bs-toggle="modal"
+                        data-bs-target="#modal-gestion">
                         <i class="fas fa-users-cog "></i>
-                      </button>
+                    </button>
 
                     <!-- Modal -->
                     <div class="modal fade" id="modal-gestion" tabindex="-1" aria-labelledby="exampleModalLabel"
@@ -170,7 +171,7 @@
                                         aria-label="Close"></button>
                                 </div>
                                 <div id="body-modal-gestion" class="modal-body">
-                                    
+
                                 </div>
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary"
@@ -189,40 +190,86 @@
     <!-- contenu principal -->
     <div class="container-fluid">
 
-        <div id="row-principale" class="row py-3">
+        <!-- Modal modification de musique -->
+        <div class="modal fade" id="modal-modif" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1"
+            aria-labelledby="staticBackdropLabel" aria-hidden="true">
 
-               <!-- pour la pagination  -->
-               <nav class="col-md-10 mx-auto" aria-label="Page navigation example">
-                <ul class="pagination justify-content-center">
-                    <li id="premierePage" class="page-item">
-                        <a class="page-link" href="#">première page</a>
-                    </li>
-                    <li id="pagePrec" class="page-item ">
-                        <a class="page-link" href="#">précedente</a>
-                    </li>
-                    <li id="pageSuivante" class="page-item">
-                        <a class="page-link" href="#">suivante</a>
-                    </li>
-                    <li id="dernierePage" class="page-item">
-                        <a class="page-link" href="#">dernière page</a>
-                    </li>
-                </ul>
-            </nav>
-
-            <div id="conteneur-principal" class="col-md-10 mx-auto">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="modal-modif-titre">Modification</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
 
 
+                    <div id="body-modal-modif" class="modal-body">
 
- 
+                        <div class="row mb-3">
+                            <label for="titre" class="col-sm-3 col-form-label">Titre</label>
+                            <div class="col-sm-9">
+                                <input class="form-control" id="titre">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <label for="artiste" class="col-sm-3 col-form-label">Artiste</label>
+                            <div class="col-sm-9">
+                                <input class="form-control" id="artiste">
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <label for="dateSortie" class="col-sm-3 col-form-label">Date de sortie</label>
+                            <div class="col-sm-9">
+                                <input type="date" class="form-control" id="dateSortie">
+                            </div>
+                        </div>
 
-                <!-- <div class="btn-group" role="group" aria-label="Basic example">
+
+                    </div>
+
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+                        <button type="button" class="btn btn-primary">Modifier</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+
+    <div id="row-principale" class="row py-3">
+
+        <!-- pour la pagination  -->
+        <nav class="col-md-10 mx-auto" aria-label="Page navigation example">
+            <ul class="pagination justify-content-center">
+                <li id="premierePage" class="page-item">
+                    <a class="page-link" href="#">première page</a>
+                </li>
+                <li id="pagePrec" class="page-item ">
+                    <a class="page-link" href="#">précedente</a>
+                </li>
+                <li id="pageSuivante" class="page-item">
+                    <a class="page-link" href="#">suivante</a>
+                </li>
+                <li id="dernierePage" class="page-item">
+                    <a class="page-link" href="#">dernière page</a>
+                </li>
+            </ul>
+        </nav>
+
+        <div id="conteneur-principal" class="col-md-10 mx-auto">
+
+
+
+
+
+            <!-- <div class="btn-group" role="group" aria-label="Basic example">
                 <button id="premierePage" type="button" class="btn btn-primary">première page</button>
                 <button id="pagePrec" type="button" class="btn btn-primary">précedente</button>
                 <button id="pageSuivante" type="button" class="btn btn-primary">suivante</button>
                 <button id="dernierePage" type="button" class="btn btn-primary">dernière page</button>
               </div> -->
-
-            </div>
 
 
         </div>

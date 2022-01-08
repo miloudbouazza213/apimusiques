@@ -8,9 +8,16 @@ import jwt_decode from "jwt-decode";
 //     console.log(decoded.roles.includes("ROLE_ADMIN"))
 // }
 
-//variable:
+
+//----------------variable:
 const conteneurPrincipal = document.getElementById("conteneur-principal")
 const rowPrincipal = document.getElementById("row-principale")
+
+//modal modif :
+const modalModifTitre = document.getElementById("titre")
+const modalModifArtiste = document.getElementById("artiste")
+const modalModifdateSortie = document.getElementById("dateSortie")
+
 //message
 const messageConn = document.getElementById("msg-connexion")
 const messageInsc = document.getElementById("msg-inscription")
@@ -314,7 +321,9 @@ async function recupererMusique() {
             </div>
               
               <div class="float-end">
-                <button onclick="ModifierMusique(${musique.id})" type="button" class="btn btn-success">Modifier</button>
+                <button onclick="afficherModif(${musique.id},'${musique.titre}','${musique.artiste}','${musique.dateSortie}')" 
+                type="button" data-bs-toggle="modal"
+                data-bs-target="#modal-modif" class="btn btn-success">Modifier</button>
                 <button onclick="supprimerMusique(${musique.id})" type="button" class="btn btn-danger">Supprimer</button>
               </div>
             </div>
@@ -330,7 +339,7 @@ async function recupererMusique() {
 }
 
 
-//supprimer une musique par son id 
+//----------------supprimer une musique par son id 
 async function supprimerMusique(id) {
     //verifier si user connecté :
     let token = sessionStorage.getItem("token")
@@ -394,9 +403,23 @@ async function supprimerMusique(id) {
 //lancer la recuperation 
 recupererMusique()
 
+function afficherModif(id,titre,artiste,dateSortie){
 
+    // afficher les infos dans le modale de modification 
+    
+//mettre la date dans le bon format pour input et corriger la date en rajoutant 1j
+  let date = new Date(dateSortie)
+  date.setDate(date.getDate() + 1)
+  console.log(date)
+modalModifTitre.value = titre
+modalModifArtiste.value = artiste
+modalModifdateSortie.value = date.toISOString().substr(0, 10)
+
+
+}
 //rendre les fonction global pour corriger le probleme de fonction non defini dans les onclick des bouton causé par webpack
 window.supprimerMusique = supprimerMusique;
+window.afficherModif = afficherModif;
 
 
 // associer action aux bouton :
