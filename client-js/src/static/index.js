@@ -13,10 +13,11 @@ import jwt_decode from "jwt-decode";
 const conteneurPrincipal = document.getElementById("conteneur-principal")
 const rowPrincipal = document.getElementById("row-principale")
 
-//modal modif :
+//modal modif pour ajout et modification:
 const modalModifTitre = document.getElementById("titre")
 const modalModifArtiste = document.getElementById("artiste")
 const modalModifdateSortie = document.getElementById("dateSortie")
+const ModalTitre = document.getElementById("modal-modif-titre")
 
 //message
 const messageConn = document.getElementById("msg-connexion")
@@ -38,6 +39,7 @@ const infoUser = document.getElementById("info-user")
 const btnConn = document.getElementById("btnConn")
 const btnInsc = document.getElementById("btnInsc")
 const btnGestionUsers = document.getElementById("btnGestionUsers")
+const btnModifier = document.getElementById("btnModifier")
 
 
 //--------------- fonction utils -------------------------
@@ -59,8 +61,8 @@ function recupererinfoUserSiConnecte() {
             btnGestionUsers.disabled = true
         }
     }
-    else{
-        infoUser.innerHTML = "vous n'etes pas connecté" 
+    else {
+        infoUser.innerHTML = "vous n'etes pas connecté"
     }
 }
 
@@ -244,15 +246,15 @@ async function listerUsers() {
         .then(function (users) {
 
             let bodymodal = document.getElementById("body-modal-gestion")
-            
+
 
             users.forEach(user => {
                 let div = document.createElement('div')
-                div.innerHTML = `<input value=${user.username}> <button> modifier</button>` 
+                div.innerHTML = `<input value=${user.username}> <button> modifier</button>`
                 console.log(div)
                 bodymodal.appendChild(div)
             });
-            
+
 
         })
 
@@ -269,7 +271,7 @@ async function recupererMusique() {
 
     console.log("recuperation des musique")
     //effacer le conteneur:
-    conteneurPrincipal.innerHTML=""
+    conteneurPrincipal.innerHTML = ""
 
     const requestOptions = {
         method: 'GET',
@@ -312,7 +314,7 @@ async function recupererMusique() {
                 // convertir la date 
                 let date = new Date(musique.dateSortie).toLocaleDateString("fr-FR")
                 //ajouter une card contenant les info de la musique dans le conteneur principal
-                rowPrincipal.insertAdjacentHTML('beforeEnd',
+                conteneurPrincipal.insertAdjacentHTML('beforeEnd',
                     `<div class="card my-2">
             <div class="card-body">
             <div>
@@ -328,7 +330,7 @@ async function recupererMusique() {
               </div>
             </div>
           </div>`
-            )
+                )
 
 
             });
@@ -343,7 +345,7 @@ async function recupererMusique() {
 async function supprimerMusique(id) {
     //verifier si user connecté :
     let token = sessionStorage.getItem("token")
-    if(token) {
+    if (token) {
         // a faire
 
         //envoyer la requete de suppression :
@@ -355,27 +357,27 @@ async function supprimerMusique(id) {
                 'Authorization': 'Bearer ' + sessionStorage.getItem("token"),
             }
         };
-    
-    
-        await fetch(urlApi + "/api/musiques/"+id,requestOptions)
+
+
+        await fetch(urlApi + "/api/musiques/" + id, requestOptions)
             .then(function (response) {
                 //si recuperation musdique reussi
                 if (response.status == 204) {
                     //afficher message success musique supprimé
                     rowPrincipal.insertAdjacentHTML('afterbegin',
-                    `<div id="alert-danger" class="alert alert-success alert-dismissible fade show mx-auto" role="alert">
+                        `<div id="alert-danger" class="alert alert-success alert-dismissible fade show mx-auto" role="alert">
                     la musqiue ${id} a été supprimée !  
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>`)
 
-                    
-            //recharger la liste des musique
-            recupererMusique()
+                    console.log("supprimé")
+                    //recharger la liste des musique
+                    recupererMusique()
                 }
-                else{
-                     //afficher message erreur
-                     rowPrincipal.insertAdjacentHTML('afterbegin',
-                    `<div id="alert-danger" class="alert alert-danger alert-dismissible fade show mx-auto" role="alert">
+                else {
+                    //afficher message erreur
+                    rowPrincipal.insertAdjacentHTML('afterbegin',
+                        `<div id="alert-danger" class="alert alert-danger alert-dismissible fade show mx-auto" role="alert">
                      erreur lors de la suppression de la musqiue ${id}   
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>`)
@@ -386,7 +388,7 @@ async function supprimerMusique(id) {
     else {
         //afficher message d'erreur    
         rowPrincipal.insertAdjacentHTML('afterbegin',
-    `<div id="alert-danger" class="alert alert-danger alert-dismissible fade show mx-auto" role="alert">
+            `<div id="alert-danger" class="alert alert-danger alert-dismissible fade show mx-auto" role="alert">
      Vous devez être connecté pour supprimer une musique !  
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>`)
@@ -399,30 +401,206 @@ async function supprimerMusique(id) {
 }
 
 
+//----------------------modifier la musique------------------------------------- 
+
+
+//afficher le modale
+async function afficherModif(id, titre, artiste, dateSortie) {
+
+
+    
+    //mettre la date dans le bon format pour input et corriger la date en rajoutant 1j
+    let date = new Date(dateSortie)
+    console.log(date)
+    date.setDate(date.getDate() + 1)
+
+    // afficher les infos dans le modale de modification 
+    ModalTitre.textContent ="Modification"
+    btnModifier.textContent ="Modifier"
+    modalModifTitre.value = titre
+    modalModifArtiste.value = artiste
+    modalModifdateSortie.value = date.toISOString().substr(0, 10)
+    console.log(modalModifdateSortie.value)
+    //mettre a jour la fonction click sur le bouton modifier avec l'id recupéré
+    btnModifier.addEventListener("click", function () {
+        modifierMusique(id) })
+
+
+}
+
+async function modifierMusique(id) {
+    //afficher chargement de la modif
+    btnModifier.innerHTML = '  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Modification...'
+    btnModifier.disabled = true;
+
+    //verifier si user connecté :
+    let token = sessionStorage.getItem("token")
+    if (token) {
+        // a faire
+
+        //envoyer la requete de suppression :
+
+        const requestOptions = {
+            method: 'PATCH',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/merge-patch+json',
+                'Authorization': 'Bearer ' + sessionStorage.getItem("token"),
+            },
+            body: JSON.stringify({
+                "titre": modalModifTitre.value,
+                "artiste": modalModifArtiste.value,
+                "dateSortie": modalModifdateSortie.value
+              })
+        };
+
+
+        await fetch(urlApi + "/api/musiques/" + id, requestOptions)
+            .then(function (response) {
+                //si mofification musique reussi
+                if (response.status == 200) {
+                    //afficher message success musique modifié
+                    rowPrincipal.insertAdjacentHTML('afterbegin',
+                        `<div id="alert-danger" class="alert alert-success alert-dismissible fade show mx-auto" role="alert">
+                    la musqiue ${id} a été modidié !  
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>`)
+
+                    console.log("modifié")
+                    //recharger la liste des musique
+                    recupererMusique()
+                }
+                else {
+                    //afficher message erreur
+                    rowPrincipal.insertAdjacentHTML('afterbegin',
+                        `<div id="alert-danger" class="alert alert-danger alert-dismissible fade show mx-auto" role="alert">
+                     erreur lors de la suppression de la musqiue ${id}   
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>`)
+
+                        throw new Error(response.status)
+        
+
+                }
+            }).then(function() {
+                // fermer le modal de modif 
+                var modal = bootstrap.Modal.getInstance(document.getElementById('modal-modif'))
+                modal.hide();
+            })
+            .catch(function(error) {
+                console.log(error)
+            })
+
+    }
+    else {
+        //afficher message d'erreur    
+        rowPrincipal.insertAdjacentHTML('afterbegin',
+            `<div id="alert-danger" class="alert alert-danger alert-dismissible fade show mx-auto" role="alert">
+     Vous devez être connecté pour modifier une musique !  
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>`)
+    }
+
+    btnModifier.innerHTML = "Modifier"
+    btnModifier.disabled = false;
+
+
+}
+
+
+
+//--------------------- ajouter une musique----------------------------
+//ouvre et modifie le modal de modification pour l'ajout :
+//afficher le modale
+async function afficherAjout() {
+  
+    // changer le nom du bouton modifier en ajout
+    ModalTitre.textContent ="Ajout d'une musique"
+    btnModifier.textContent ="Ajouter"
+    // effacer la valeur des input 
+    modalModifTitre.value = null
+    modalModifArtiste.value =null
+    modalModifdateSortie.value = null
+
+    //mettre a jour la fonction click sur le bouton modifier avec l'id recupéré
+    btnModifier.addEventListener("click", function () {
+    ajouterMusique()   
+    })
+
+
+}
+
+
+// foonction d'ajout de musique
+
+async function ajouterMusique() {
+
+    btnModifier.innerHTML = '  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Ajout...'
+    btnModifier.disabled = true;
+
+    const requestOptions = {
+        method: 'POST',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + sessionStorage.getItem("token"),
+        },
+        body: JSON.stringify({
+            "titre": modalModifTitre.value,
+            "artiste": modalModifArtiste.value,
+            "dateSortie": modalModifdateSortie.value
+          })
+    };
+
+    await fetch(urlApi + "/api/musiques", requestOptions)
+        .then(function (response) {
+
+            //si ajout reussi code 201 created
+            if (response.status == 201) {
+                console.log('ajouté')
+                //afficher un message dans le conteneur principal
+                rowPrincipal.insertAdjacentHTML('afterbegin',
+                    '<div id="alert-success" class="alert alert-success alert-dismissible fade show" role="alert">' +
+                    `l'utilisateur <strong>${modalModifTitre.value}</strong> de <strong>${modalModifArtiste.value}</strong> a été ajoutée ! ` +
+                    '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+                    '</div>'
+                )
+
+                //fermer modal et message errreur
+            var modal = bootstrap.Modal.getInstance(document.getElementById('modal-modif'))
+            modal.hide();
+            messageConn.style.visibility = "hidden";
+            }
+            else {
+                throw new Error(response.status)
+
+            }
+        })
+        .catch(function (error) {
+            console.log(error)
+        });
+
+
+        btnModifier.innerHTML = "Ajouter"
+        btnModifier.disabled = false;
+
+}
+
 
 //lancer la recuperation 
 recupererMusique()
 
-function afficherModif(id,titre,artiste,dateSortie){
-
-    // afficher les infos dans le modale de modification 
-    
-//mettre la date dans le bon format pour input et corriger la date en rajoutant 1j
-  let date = new Date(dateSortie)
-  date.setDate(date.getDate() + 1)
-  console.log(date)
-modalModifTitre.value = titre
-modalModifArtiste.value = artiste
-modalModifdateSortie.value = date.toISOString().substr(0, 10)
 
 
-}
+
 //rendre les fonction global pour corriger le probleme de fonction non defini dans les onclick des bouton causé par webpack
 window.supprimerMusique = supprimerMusique;
 window.afficherModif = afficherModif;
-
+window.modifierMusique = modifierMusique;
+window.afficherAjout = afficherAjout;
 
 // associer action aux bouton :
 btnConn.addEventListener("click", () => connecter(document.getElementById("username").value, document.getElementById("pwd").value))
-btnInsc.addEventListener("click", inscrire) 
-btnGestionUsers.addEventListener("click",listerUsers)
+btnInsc.addEventListener("click", inscrire)
+btnGestionUsers.addEventListener("click", listerUsers)
+
