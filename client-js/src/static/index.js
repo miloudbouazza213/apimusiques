@@ -32,7 +32,8 @@ const dernierePage = document.getElementById("dernierePage")
 
 //api
 const urlApi = "http://127.0.0.1:8000"
-
+//utile pour le rafraichisement apres modif ou suppr de musique
+var pageCourante =""
 
 const infoUser = document.getElementById("info-user")
 //button
@@ -267,8 +268,12 @@ async function listerUsers() {
 
 
 //fonction pour recuperer toute les musiques
-async function recupererMusique() {
+async function recupererMusique(url) {
 
+    //mettre l'url de la page courante demande dans une variable
+    // pour le rafraichissement apres suppr ou modification musique 
+    console.log(url)
+    pageCourante = url
     console.log("recuperation des musique")
     //effacer le conteneur:
     conteneurPrincipal.innerHTML = ""
@@ -282,7 +287,7 @@ async function recupererMusique() {
     };
 
 
-    await fetch(urlApi + "/api/musiques")
+    await fetch(urlApi + url)
         .then(function (response) {
             //si recuperation musdique reussi
             if (response.status == 200) {
@@ -292,20 +297,27 @@ async function recupererMusique() {
         })
         //traiter les donnees recuperés 
         .then(function (data) {
-            console.log(data)
 
             // //mettre à jour la pagination
-            // let pagination = data["hydra:view"]
-            // premierePage.firstElementChild.setAttribute("href",pagination["hydra:first"])
-            // dernierePage.firstElementChild.setAttribute("href",pagination["hydra:last"])
+            let pagination = data["hydra:view"]
+            premierePage.addEventListener('click', () => recupererMusique(pagination["hydra:first"]))
+            dernierePage.addEventListener('click', () => recupererMusique(pagination["hydra:last"]))
 
-            // if(pagination["hydra:previous"]){
-            //     pagePrec.classList.remove("disabled")
-            //     pagePrec.firstElementChild.setAttribute("href",pagination["hydra:first"])
+            if(pagination["hydra:previous"]){
+                pagePrec.classList.remove("disabled")
+                pagePrec.addEventListener('click', () => recupererMusique(pagination["hydra:previous"]))
 
-            // }else{
-            //     pagePrec.classList.add("disabled")
-            // }
+            }else{
+                pagePrec.classList.add("disabled")
+            }
+
+            if(pagination["hydra:next"]){
+                pageSuivante.classList.remove("disabled")
+                pageSuivante.addEventListener('click', () => recupererMusique(pagination["hydra:next"]))
+
+            }else{
+                pageSuivante.classList.add("disabled")
+            }
 
             //lister les musiques
 
@@ -372,7 +384,7 @@ async function supprimerMusique(id) {
 
                     console.log("supprimé")
                     //recharger la liste des musique
-                    recupererMusique()
+                    recupererMusique(pageCourante)
                 }
                 else {
                     //afficher message erreur
@@ -468,7 +480,7 @@ async function modifierMusique(id) {
 
                     console.log("modifié")
                     //recharger la liste des musique
-                    recupererMusique()
+                    recupererMusique(pageCourante)
                 }
                 else {
                     //afficher message erreur
@@ -588,7 +600,7 @@ async function ajouterMusique() {
 
 
 //lancer la recuperation 
-recupererMusique()
+recupererMusique("/api/musiques")
 
 
 
