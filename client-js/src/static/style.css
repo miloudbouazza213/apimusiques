@@ -1,4 +1,4 @@
-.alert {
+.alert-principal {
     position: fixed;
     z-index: 10;
     animation: disparition 2s linear forwards;

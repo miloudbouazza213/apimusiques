@@ -1,6 +1,5 @@
-console.log("script loaded")
 import jwt_decode from "jwt-decode";
-
+console.log("en test")
 // // recuperer le token de l'utilisateur si il existe dans la session
 // if (sessionStorage.getItem("token")) {
 //     var decoded = jwt_decode(sessionStorage.getItem("token"));
@@ -31,9 +30,9 @@ const dernierePage = document.getElementById("dernierePage")
 
 
 //api
-const urlApi = "http://127.0.0.1:8000"
+const urlApi = "https://8000-miloudbouazza21-apimusiq-bjchia1mqbw.ws-eu27.gitpod.io"
 //utile pour le rafraichisement apres modif ou suppr de musique
-var pageCourante =""
+var pageCourante = ""
 
 const infoUser = document.getElementById("info-user")
 //button
@@ -41,7 +40,7 @@ const btnConn = document.getElementById("btnConn")
 const btnInsc = document.getElementById("btnInsc")
 const btnGestionUsers = document.getElementById("btnGestionUsers")
 const btnModifier = document.getElementById("btnModifier")
-
+const btnRecharger = document.getElementById("btnRecharger")
 
 //--------------- fonction utils -------------------------
 
@@ -198,7 +197,7 @@ async function inscrire() {
             if (data.username) {
                 //afficher un message dans le conteneur principal
                 rowPrincipal.insertAdjacentHTML('afterbegin',
-                    '<div id="alert-success" class="alert alert-success alert-dismissible fade show" role="alert">' +
+                    '<div id="alert-success" class="alert alert-success alert-principal alert-dismissible fade show" role="alert">' +
                     `l'utilisateur <strong>${username}</strong> a été créé , vous pouvez désormais vous connecter ! ` +
                     '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
                     '</div>'
@@ -227,6 +226,11 @@ async function inscrire() {
 
 //fonction pour gerer les users si l'user est admin 
 async function listerUsers() {
+
+    btnRecharger.innerHTML = '  <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> chargement...'
+    btnRecharger.disabled = true;
+
+
     const requestOptions = {
         method: 'GET',
         headers: {
@@ -247,22 +251,109 @@ async function listerUsers() {
         .then(function (users) {
 
             let bodymodal = document.getElementById("body-modal-gestion")
-
+            bodymodal.innerHTML=''
 
             users.forEach(user => {
-                let div = document.createElement('div')
-                div.innerHTML = `<input value=${user.username}> <button> modifier</button>`
-                console.log(div)
-                bodymodal.appendChild(div)
+
+                //si user n'est pas un admin afficher
+                if(!(user.roles.includes("ROLE_ADMIN")) ) {
+                    let div = document.createElement('div')
+                    div.classList.add("py-2")
+                    // ajouter la ligne commanter pour ma modif 
+                    // <button onclick="modifierUser(${user.id})" type="button" class="btn btn-success">Modifier</button>
+                    div.innerHTML = `
+                    <input value=${user.username}>
+                    <button onclick="supprimerUser(${user.id})" type="button" class="btn btn-danger  float-end">Supprimer</button>
+                    `
+                    bodymodal.appendChild(div)
+                }
+
             });
 
 
         })
 
-
+        btnRecharger.innerHTML = "Recharger"
+        btnRecharger.disabled = false;
 }
 
 
+//supprimer user
+async function supprimerUser(id) {
+    //verifier si user connecté :
+    let token = sessionStorage.getItem("token")
+    if (token) {
+        // a faire
+
+        //envoyer la requete de suppression :
+        const requestOptions = {
+            method: 'DELETE',
+            headers: {
+                'Accept': 'application/json',
+                'Content-Type': 'application/json',
+                'Authorization': 'Bearer ' + sessionStorage.getItem("token"),
+            }
+        };
+
+
+        await fetch(urlApi + "/api/users/" + id, requestOptions)
+            .then(function (response) {
+                //si suppresion user
+                if (response.status == 204) {
+                    
+                    console.log("supprimé")
+                    //recharger la liste des user
+                    listerUsers();
+                }
+                else {
+                    // erreur
+                    console.log(response.status)
+                }
+            })
+
+
+    };
+}
+
+//supprimer user
+// async function modifierUser(id) {
+//     //verifier si user connecté :
+//     let token = sessionStorage.getItem("token")
+//     if (token) {
+//         // a faire
+
+//         //envoyer la requete de suppression :
+//         const requestOptions = {
+//             method: 'PATCH',
+//             headers: {
+//                 'Accept': 'application/json',
+//                 'Content-Type': 'application/json',
+//                 'Authorization': 'Bearer ' + sessionStorage.getItem("token"),
+//             },
+//             body : JSON.stringify({
+//                 "username": "testmodif"
+//             })
+//         };
+
+
+//         await fetch(urlApi + "/api/users/" + id, requestOptions)
+//             .then(function (response) {
+//                 //si suppresion user
+//                 if (response.status == 200) {
+                    
+//                     console.log("modifié")
+//                     //recharger la liste des user
+//                     listerUsers();
+//                 }
+//                 else {
+//                     // erreur
+//                     console.log(response.status)
+//                 }
+//             })
+
+
+//     };
+// }
 //----------------------------- gestion des musiques ---------------------------------
 
 
@@ -303,20 +394,24 @@ async function recupererMusique(url) {
             premierePage.addEventListener('click', () => recupererMusique(pagination["hydra:first"]))
             dernierePage.addEventListener('click', () => recupererMusique(pagination["hydra:last"]))
 
-            if(pagination["hydra:previous"]){
+            if (pagination["hydra:previous"]) {
                 pagePrec.classList.remove("disabled")
+                pagePrec.disabled = false
                 pagePrec.addEventListener('click', () => recupererMusique(pagination["hydra:previous"]))
 
-            }else{
-                pagePrec.classList.add("disabled")
+            } else {
+                 pagePrec.classList.add("disabled")
+                pagePrec.disabled = true
             }
 
-            if(pagination["hydra:next"]){
+            if (pagination["hydra:next"]) {
                 pageSuivante.classList.remove("disabled")
+                pageSuivante.disabled = false
                 pageSuivante.addEventListener('click', () => recupererMusique(pagination["hydra:next"]))
 
-            }else{
+            } else {
                 pageSuivante.classList.add("disabled")
+                pageSuivante.disabled = true
             }
 
             //lister les musiques
@@ -377,7 +472,7 @@ async function supprimerMusique(id) {
                 if (response.status == 204) {
                     //afficher message success musique supprimé
                     rowPrincipal.insertAdjacentHTML('afterbegin',
-                        `<div id="alert-danger" class="alert alert-success alert-dismissible fade show mx-auto" role="alert">
+                        `<div id="alert-danger" class="alert alert-success alert-principal alert-dismissible fade show mx-auto" role="alert">
                     la musqiue ${id} a été supprimée !  
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>`)
@@ -389,7 +484,7 @@ async function supprimerMusique(id) {
                 else {
                     //afficher message erreur
                     rowPrincipal.insertAdjacentHTML('afterbegin',
-                        `<div id="alert-danger" class="alert alert-danger alert-dismissible fade show mx-auto" role="alert">
+                        `<div id="alert-danger" class="alert alert-danger alert-principal alert-dismissible fade show mx-auto" role="alert">
                      erreur lors de la suppression de la musqiue ${id}   
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>`)
@@ -400,7 +495,7 @@ async function supprimerMusique(id) {
     else {
         //afficher message d'erreur    
         rowPrincipal.insertAdjacentHTML('afterbegin',
-            `<div id="alert-danger" class="alert alert-danger alert-dismissible fade show mx-auto" role="alert">
+            `<div id="alert-danger" class="alert alert-danger alert-principal alert-dismissible fade show mx-auto" role="alert">
      Vous devez être connecté pour supprimer une musique !  
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>`)
@@ -420,22 +515,23 @@ async function supprimerMusique(id) {
 async function afficherModif(id, titre, artiste, dateSortie) {
 
 
-    
+
     //mettre la date dans le bon format pour input et corriger la date en rajoutant 1j
     let date = new Date(dateSortie)
     console.log(date)
     date.setDate(date.getDate() + 1)
 
     // afficher les infos dans le modale de modification 
-    ModalTitre.textContent ="Modification"
-    btnModifier.textContent ="Modifier"
+    ModalTitre.textContent = "Modification"
+    btnModifier.textContent = "Modifier"
     modalModifTitre.value = titre
     modalModifArtiste.value = artiste
     modalModifdateSortie.value = date.toISOString().substr(0, 10)
     console.log(modalModifdateSortie.value)
     //mettre a jour la fonction click sur le bouton modifier avec l'id recupéré
     btnModifier.addEventListener("click", function () {
-        modifierMusique(id) })
+        modifierMusique(id)
+    })
 
 
 }
@@ -463,7 +559,7 @@ async function modifierMusique(id) {
                 "titre": modalModifTitre.value,
                 "artiste": modalModifArtiste.value,
                 "dateSortie": modalModifdateSortie.value
-              })
+            })
         };
 
 
@@ -473,7 +569,7 @@ async function modifierMusique(id) {
                 if (response.status == 200) {
                     //afficher message success musique modifié
                     rowPrincipal.insertAdjacentHTML('afterbegin',
-                        `<div id="alert-danger" class="alert alert-success alert-dismissible fade show mx-auto" role="alert">
+                        `<div id="alert-danger" class="alert alert-success alert-principal alert-dismissible fade show mx-auto" role="alert">
                     la musqiue ${id} a été modidié !  
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>`)
@@ -485,21 +581,21 @@ async function modifierMusique(id) {
                 else {
                     //afficher message erreur
                     rowPrincipal.insertAdjacentHTML('afterbegin',
-                        `<div id="alert-danger" class="alert alert-danger alert-dismissible fade show mx-auto" role="alert">
+                        `<div id="alert-danger" class="alert alert-danger alert-principal alert-dismissible fade show mx-auto" role="alert">
                      erreur lors de la suppression de la musqiue ${id}   
                     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
                     </div>`)
 
-                        throw new Error(response.status)
-        
+                    throw new Error(response.status)
+
 
                 }
-            }).then(function() {
+            }).then(function () {
                 // fermer le modal de modif 
                 var modal = bootstrap.Modal.getInstance(document.getElementById('modal-modif'))
                 modal.hide();
             })
-            .catch(function(error) {
+            .catch(function (error) {
                 console.log(error)
             })
 
@@ -507,7 +603,7 @@ async function modifierMusique(id) {
     else {
         //afficher message d'erreur    
         rowPrincipal.insertAdjacentHTML('afterbegin',
-            `<div id="alert-danger" class="alert alert-danger alert-dismissible fade show mx-auto" role="alert">
+            `<div id="alert-danger" class="alert alert-danger alert-principal alert-dismissible fade show mx-auto" role="alert">
      Vous devez être connecté pour modifier une musique !  
     <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>`)
@@ -525,18 +621,18 @@ async function modifierMusique(id) {
 //ouvre et modifie le modal de modification pour l'ajout :
 //afficher le modale
 async function afficherAjout() {
-  
+
     // changer le nom du bouton modifier en ajout
-    ModalTitre.textContent ="Ajout d'une musique"
-    btnModifier.textContent ="Ajouter"
+    ModalTitre.textContent = "Ajout d'une musique"
+    btnModifier.textContent = "Ajouter"
     // effacer la valeur des input 
     modalModifTitre.value = null
-    modalModifArtiste.value =null
+    modalModifArtiste.value = null
     modalModifdateSortie.value = null
 
     //mettre a jour la fonction click sur le bouton modifier avec l'id recupéré
     btnModifier.addEventListener("click", function () {
-    ajouterMusique()   
+        ajouterMusique()
     })
 
 
@@ -561,7 +657,7 @@ async function ajouterMusique() {
             "titre": modalModifTitre.value,
             "artiste": modalModifArtiste.value,
             "dateSortie": modalModifdateSortie.value
-          })
+        })
     };
 
     await fetch(urlApi + "/api/musiques", requestOptions)
@@ -572,16 +668,16 @@ async function ajouterMusique() {
                 console.log('ajouté')
                 //afficher un message dans le conteneur principal
                 rowPrincipal.insertAdjacentHTML('afterbegin',
-                    '<div id="alert-success" class="alert alert-success alert-dismissible fade show" role="alert">' +
+                    '<div id="alert-success" class="alert alert-success alert-principal alert-dismissible fade show" role="alert">' +
                     `l'utilisateur <strong>${modalModifTitre.value}</strong> de <strong>${modalModifArtiste.value}</strong> a été ajoutée ! ` +
                     '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
                     '</div>'
                 )
 
                 //fermer modal et message errreur
-            var modal = bootstrap.Modal.getInstance(document.getElementById('modal-modif'))
-            modal.hide();
-            messageConn.style.visibility = "hidden";
+                var modal = bootstrap.Modal.getInstance(document.getElementById('modal-modif'))
+                modal.hide();
+                messageConn.style.visibility = "hidden";
             }
             else {
                 throw new Error(response.status)
@@ -593,8 +689,8 @@ async function ajouterMusique() {
         });
 
 
-        btnModifier.innerHTML = "Ajouter"
-        btnModifier.disabled = false;
+    btnModifier.innerHTML = "Ajouter"
+    btnModifier.disabled = false;
 
 }
 
@@ -610,6 +706,10 @@ window.supprimerMusique = supprimerMusique;
 window.afficherModif = afficherModif;
 window.modifierMusique = modifierMusique;
 window.afficherAjout = afficherAjout;
+
+window.supprimerUser = supprimerUser;
+// window.modifierUser = modifierUser;
+window.listerUsers = listerUsers;
 
 // associer action aux bouton :
 btnConn.addEventListener("click", () => connecter(document.getElementById("username").value, document.getElementById("pwd").value))

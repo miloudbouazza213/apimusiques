@@ -12,7 +12,7 @@
 
     <!-- fontawsome -->
     <script src="https://kit.fontawesome.com/8564b631aa.js" crossorigin="anonymous"></script>
-    <title>CLIENT API MUSIQUE</title>
+    <title>CLIENT ApiMusiques</title>
 
     <!-- mon css -->
     <link rel="stylesheet" href="./static/style.css">
@@ -23,7 +23,7 @@
 
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container-fluid">
-            <a class="navbar-brand" href="/">Navbar</a>
+            <a class="navbar-brand" href="/">ApiMusiques</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
                 data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false"
                 aria-label="Toggle navigation">
@@ -31,11 +31,9 @@
             </button>
             <div class="collapse navbar-collapse" id="navbarSupportedContent">
                 <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+
                     <li class="nav-item">
-                        <a class="nav-link active" aria-current="page" href="#">Home</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" data-bs-toggle="modal" onclick="afficherAjout()"
+                        <a href="" class="nav-link active" data-bs-toggle="modal" onclick="afficherAjout()"
                         data-bs-target="#modal-modif">Ajouter une musique</a>
                     </li>
                 </ul>
@@ -177,7 +175,7 @@
                                 <div class="modal-footer">
                                     <button type="button" class="btn btn-secondary"
                                         data-bs-dismiss="modal">Fermer</button>
-                                    <button type="button" class="btn btn-primary">Recharger</button>
+                                    <button id="btnRecharger" onclick="listerUsers()" type="button" class="btn btn-primary">Recharger</button>
                                 </div>
                             </div>
                         </div>
@@ -245,16 +243,16 @@
         <nav class="col-md-10 mx-auto" aria-label="Page navigation example">
             <ul class="pagination justify-content-center">
                 <li id="premierePage" class="page-item">
-                    <a class="page-link" href="#">première page</a>
+                    <button class="page-link" >première page</button>
                 </li>
-                <li id="pagePrec" class="page-item ">
-                    <a class="page-link" href="#">précedente</a>
+                <li  class="page-item " id="pagePrec">
+                    <button class="page-link"  >précedente</button>
                 </li>
-                <li id="pageSuivante" class="page-item">
-                    <a class="page-link" href="#">suivante</a>
+                <li id="pageSuivante"  class="page-item">
+                    <button class="page-link"  >suivante</button>
                 </li>
                 <li id="dernierePage" class="page-item">
-                    <a class="page-link" href="#">dernière page</a>
+                    <button class="page-link" >dernière page</button>
                 </li>
             </ul>
         </nav>
