@@ -40,7 +40,8 @@ const btnConn = document.getElementById("btnConn")
 const btnInsc = document.getElementById("btnInsc")
 const btnGestionUsers = document.getElementById("btnGestionUsers")
 const btnModifier = document.getElementById("btnModifier")
-const btnRecharger = document.getElementById("btnRecharger")
+const btnSearch = document.getElementById("btnSearch")
+const btnEffacer = document.getElementById("btnEffacer")
 
 //--------------- fonction utils -------------------------
 
@@ -695,6 +696,13 @@ async function ajouterMusique() {
 }
 
 
+//-------------------- fonction rechercher par artiste-----------------------------------
+
+function rechercher() {
+    let q = document.getElementById('input_search').value
+    recupererMusique("/api/musiques?artiste="+q)
+}
+
 //lancer la recuperation 
 recupererMusique("/api/musiques")
 
@@ -715,4 +723,5 @@ window.listerUsers = listerUsers;
 btnConn.addEventListener("click", () => connecter(document.getElementById("username").value, document.getElementById("pwd").value))
 btnInsc.addEventListener("click", inscrire)
 btnGestionUsers.addEventListener("click", listerUsers)
-
+btnEffacer.addEventListener('click',() => recupererMusique("/api/musiques"))
+btnSearch.addEventListener('click',rechercher)

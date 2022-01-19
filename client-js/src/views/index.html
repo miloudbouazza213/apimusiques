@@ -38,6 +38,7 @@
                     </li>
                 </ul>
 
+
                 <div class="d-flex ">
                     <!-- info user connecté  -->
                     <span id="info-user" class="navbar-brand mb-0 h1"></span>
@@ -239,6 +240,13 @@
 
     <div id="row-principale" class="row py-3">
 
+        <!-- pour la recherche -->
+        <div class="col-md-6 mx-auto d-flex mb-2">
+            <input id="input_search" class="form-control" type="search" placeholder="recherche par artiste" aria-label="Search">
+            <button id="btnEffacer" class="btn btn-outline-secondary ms-2" type="submit">effacer</button>
+            <button id="btnSearch" class="btn btn-outline-primary ms-2" type="submit">rechercher</button>
+          </div>
+
         <!-- pour la pagination  -->
         <nav class="col-md-10 mx-auto" aria-label="Page navigation example">
             <ul class="pagination justify-content-center">
@@ -256,6 +264,8 @@
                 </li>
             </ul>
         </nav>
+
+
 
         <div id="conteneur-principal" class="col-md-10 mx-auto">
 
