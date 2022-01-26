@@ -70,8 +70,19 @@ services:
           - dev
 
 
-#node a faire
-
+#node 16
+    service-node:
+        command: npm start
+        build: 
+            context: .
+            dockerfile: ./nodejs/Dockerfile
+        container_name: container_node
+        ports:
+          - 4000:4000
+        volumes:
+            - "./client-js:/var/node/"
+        networks:
+          - dev
 
 
 networks:

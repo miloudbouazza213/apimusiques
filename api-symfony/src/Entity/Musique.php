@@ -2,9 +2,15 @@
 
 namespace App\Entity;
 use ApiPlatform\Core\Annotation\ApiResource;
+use ApiPlatform\Core\Annotation\ApiFilter;
+use ApiPlatform\Core\Bridge\Doctrine\Orm\Filter\SearchFilter;
 use App\Repository\MusiqueRepository;
 use Doctrine\ORM\Mapping as ORM;
 #[ApiResource]
+
+# pour la recherche : 
+#[ApiFilter(SearchFilter::class, properties: ['id' => 'exact', 'artiste' => 'partial'])]
+
 #[ORM\Entity(repositoryClass: MusiqueRepository::class)]
 class Musique
 {
